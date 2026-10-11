@@ -25,7 +25,7 @@ const server=http.createServer((req,res)=>{
     await page.getByLabel('Winterjas',{exact:true}).check();
     const packingBefore=await page.evaluate(()=>localStorage.getItem('expeditie-ijsland-2027-packing'));
     const sharedData=await page.evaluate(()=>JSON.stringify(EXPEDITION));
-    for(const design of ['v1','v2','v3','v4','v5']){
+    for(const design of ['v1','v2','v3','v4','v5','v6']){
       await page.locator(`[data-design-choice="${design}"]`).click();
       assert.equal(await page.evaluate(()=>document.documentElement.dataset.design),design);
       assert.equal(await page.locator('[aria-pressed="true"]').count(),1);
@@ -42,13 +42,13 @@ const server=http.createServer((req,res)=>{
           await page.goto(url+'/#'+route);
           assert.equal(await page.locator('h1').count(),1);
           if(route==='home')assert.equal(await page.locator('.hero-island,.geo-atlas').count(),0);
-          if(design==='v5' && route==='home'){assert.equal(await page.locator('.geo-location-card').count(),0);assert.equal(await page.locator('.mobile-shortcut').count(),4);assert.equal(await page.locator('.mobile-day-strip>a').count(),5);assert.equal(await page.locator('.mobile-departure>small').textContent(),await page.evaluate(()=>EXPEDITION.days[0].events[0][1]+' →'));}
-          if(design==='v5' && route==='kaart')assert.equal(await page.locator('.geo-location-card').count(),await page.evaluate(()=>EXPEDITION.geo.locations.length));
-          if(route==='home' && ['v3','v5'].includes(design)){assert.equal(await page.locator('.hero-island,.geo-atlas').count(),0);assert.ok(await page.locator('.geo-route-badge').isVisible());assert.ok(await page.locator('.geo-countdown').isVisible());if(design==='v5')assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--ice').trim()),'#951b81');}
+          if(['v5','v6'].includes(design) && route==='home'){assert.equal(await page.locator('.geo-location-card').count(),0);assert.equal(await page.locator('.mobile-shortcut').count(),4);assert.equal(await page.locator('.mobile-day-strip>a').count(),5);assert.equal(await page.locator('.mobile-departure>small').textContent(),await page.evaluate(()=>EXPEDITION.days[0].events[0][1]+' →'));}
+          if(['v5','v6'].includes(design) && route==='kaart')assert.equal(await page.locator('.geo-location-card').count(),await page.evaluate(()=>EXPEDITION.geo.locations.length));
+          if(route==='home' && ['v3','v5','v6'].includes(design)){assert.equal(await page.locator('.hero-island,.geo-atlas').count(),0);assert.ok(await page.locator('.geo-route-badge').isVisible());assert.ok(await page.locator('.geo-countdown').isVisible());if(design==='v5')assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--ice').trim()),'#951b81');}
           assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${design}/${route}/${width}: overflow`);
         }
       }
-      if(design==='v5'){
+      if(['v5','v6'].includes(design)){
         await page.goto(url+'/#home');assert.equal(await page.locator('.mobile-shortcut[href="#podcast"]').count(),1);assert.equal(await page.locator('main a[href="#paklijst"]').count(),0);
         await page.locator('.bottom-nav a[href="#podcast"]').click();await page.waitForFunction(()=>document.querySelector('.bottom-nav a[aria-current]')?.hash==='#podcast');assert.equal(await page.locator('.bottom-nav a[aria-current]').getAttribute('href'),'#podcast');
         await page.locator('.bottom-nav a[href="#meer"]').click();await page.locator('main a[href="#paklijst"]').click();await page.getByLabel('Winterjas',{exact:true}).waitFor();assert.ok(await page.getByLabel('Winterjas',{exact:true}).isChecked());assert.equal(await page.locator('.bottom-nav a[aria-current]').getAttribute('href'),'#paklijst');
@@ -65,7 +65,7 @@ const server=http.createServer((req,res)=>{
       await page.goto(url+'/#praktisch');assert.equal(await page.locator('.plain-list li').count(),4);assert.equal(await page.locator('a[href="tel:112"]').count(),1);
       // Eén centrale wijziging in data moet in ieder ontwerp zichtbaar blijven.
       await page.evaluate(()=>{EXPEDITION.days[0].events[0][0]='08:42';EXPEDITION.practical.reykjavik='Testhostel centraal';});
-      for(const choice of ['v1','v2','v3','v4','v5']){
+      for(const choice of ['v1','v2','v3','v4','v5','v6']){
         await page.locator(`[data-design-choice="${choice}"]`).click();await page.goto(url+'/#dag-1');assert.equal(await page.locator('.event time').first().textContent(),'08:42');
         await page.goto(url+'/#praktisch');assert.ok((await page.locator('main').innerText()).includes('Testhostel centraal'));
       }
@@ -84,6 +84,6 @@ const server=http.createServer((req,res)=>{
     // Ongeldige opgeslagen keus heeft een werkende standaard.
     await page.evaluate(()=>localStorage.setItem('expeditie-ijsland-2027-design','invalid'));await page.reload();assert.equal(await page.evaluate(()=>document.documentElement.dataset.design),'v5');
     assert.deepEqual(errors,[]);
-    console.log('PASS: five designs, every page at four widths, active selector and persistence, shared data changes, checklist retained, day buttons/Maps/facts/contacts, offline design selection, no console errors.');
+    console.log('PASS: six designs, every page at four widths, active selector and persistence, shared data changes, checklist retained, day buttons/Maps/facts/contacts, offline design selection, no console errors.');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>{server.closeAllConnections();server.close();});
