@@ -230,6 +230,4 @@ De publieke stijlnamen zijn Stijl 1–5. Stijl 1 is de basis (Maris GEO Mobile, 
 
 Stijl 1 heeft zes navigatieknoppen: Home, Programma, Route, Podcast, Paklijst en Meer. Bovenaan Route staat een kleine kaart voor de actuele locatie. GPS wordt uitsluitend na een tik op de knop gevraagd; coördinaten worden niet opgeslagen. Kaarttegels komen van OpenStreetMap. Zonder toestemming, bij timeout of offline blijven de dagroutes bruikbaar; offline kan de achtergrondkaart ontbreken. Locatiecallbacks worden bij navigatie opgeruimd. GPS en kaartdiensten zijn met expliciete browser-/servicefixtures getest. Cache: `expeditie-v26`.
 
-### Stijl 6 — Monochrome
-
-Minimalistische zwart-witvariant met witte vlakken, zwarte typografie, dunne lijnen, rustige kaarten en afbeeldingen in grijstinten. Hergebruikt de mobiele componenten, centrale reisgegevens, zes navigatieknoppen, GEO-uitleg en locatiekaart van Stijl 1. Stijl 1 blijft de standaard; Stijl 6 is via de kiezer onderaan te selecteren en wordt onthouden. Cache: `expeditie-v28`.
+Stijl 6 is verwijderd. Een opgeslagen keuze voor Stijl 6 valt terug naar Stijl 1; naam en paklijst blijven behouden. Cache: `expeditie-v29`.
