@@ -27,6 +27,10 @@ try {
     localStorage.setItem(designStorageKey,'v5');
   }
   localStorage.setItem('expeditie-ijsland-2027-design-numbering','sequential-5');
+  if(localStorage.getItem('expeditie-ijsland-2027-default-style')!=='style-1'){
+    initialDesign='v5';
+    localStorage.setItem('expeditie-ijsland-2027-default-style','style-1');
+  }
 } catch { /* Default blijft bruikbaar zonder opslag. */ }
 applyDesign(initialDesign);
 document.querySelector('.design-switcher').addEventListener('click', event => {
