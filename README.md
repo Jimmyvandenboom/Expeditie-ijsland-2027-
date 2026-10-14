@@ -233,3 +233,7 @@ Stijl 1 heeft zes navigatieknoppen: Home, Programma, Route, Podcast, Paklijst en
 Stijl 6 is verwijderd. Een opgeslagen keuze voor Stijl 6 valt terug naar Stijl 1; naam en paklijst blijven behouden. Cache: `expeditie-v29`.
 
 Deze release opent eenmalig Stijl 1 voor bestaande bezoekers én nieuwe bezoekers. Daarna wordt een zelfgekozen stijl weer onthouden. Naam, paklijst en overige gegevens blijven intact. Cache: `expeditie-v30`.
+
+## Stijl 6 — Wanderlust IJsland
+
+Extra stijl naast de vijf bestaande stijlen; Stijl 1 blijft de standaard. Intern heet Stijl 6 `wanderlust`, zodat de eerdere migratie van de oude `v6` intact blijft. De keuze wordt onthouden zoals bij de overige stijlen. Eigen ontwerp geïnspireerd op de openbare GetLayers Wanderlust-preview: donkere groentinten, warme crème-accenten, serifkoppen, een grote landschapshero en fotokaarten voor de vijf reisdagen. Er is geen betaalde template, code of beeld gekopieerd; de bestaande lokale assets worden hergebruikt. `wanderlust.css` bevat de extra vormgeving. Programma, profiel, paklijst, routes en GEO-lessen gebruiken dezelfde gegevens en opslag. Verminderde beweging wordt gerespecteerd. Cache: `expeditie-v31`.
