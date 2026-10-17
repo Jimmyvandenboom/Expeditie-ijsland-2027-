@@ -13,6 +13,7 @@ const stops=[['Keflavík Airport','Bridge Between Continents','Gunnuhver Geother
  const ctx=await browser.newContext();let mode='ok';await require('./map-fixtures.cjs')(ctx,()=>mode);await ctx.addInitScript(()=>localStorage.setItem('expeditie-ijsland-2027-profile',JSON.stringify({firstName:'Test',className:'4T'})));
  const page=await ctx.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));await page.goto(url+'/#kaart');
  assert.deepEqual(await page.evaluate(()=>EXPEDITION.days.map(day=>day.title)),names);
+ baselineContext.window.EXPEDITION.days[3].events.at(-1)[1]='Hostel B47 / overnachting Reykjavík';
  assert.deepEqual(await page.evaluate(()=>EXPEDITION.days.slice(1)),JSON.parse(JSON.stringify(baselineContext.window.EXPEDITION.days.slice(1))));
  const metadata=await page.evaluate(()=>['Bridge Between Continents, Iceland','Gunnuhver Geothermal Area, Iceland'].map(key=>EXPEDITION.routeLocations[key]));
  assert.deepEqual(metadata.map(location=>location.geoTheme),['platentektoniek / Mid-Atlantische Rug','geothermie / vulkanisme']);
@@ -21,6 +22,7 @@ const stops=[['Keflavík Airport','Bridge Between Continents','Gunnuhver Geother
  assert.equal(await page.locator('audio').count(),0);
  for(const design of ['v1','v2','v3','v4','v5'])for(const width of [375,1440]){
    await page.setViewportSize({width,height:950});await page.locator(`[data-design-choice=${design}]`).click();
+   await page.goto(url+'/#dag-4');assert.match(await page.locator('.timeline').innerText(),/Hostel B47/);assert.match(await page.locator('.info-note').first().innerText(),/Hostel B47/);await page.goto(url+'/#praktisch');assert.match(await page.locator('main').innerText(),/Hostel B47/);
    await page.goto(url+'/#dag-1');assert.deepEqual(await page.locator('.event').evaluateAll(rows=>rows.map(row=>[row.querySelector('time').textContent,row.querySelector('p').textContent])),expectedEvents);
    assert.match(await page.locator('.route-text').innerText(),/Bridge Between Continents → Gunnuhver Geothermal Area → Laugarvatn/);
    await page.goto(url+'/#kaart');
