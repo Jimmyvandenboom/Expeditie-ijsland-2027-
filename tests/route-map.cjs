@@ -3,9 +3,9 @@ const root=path.resolve(__dirname,'..');const types={'.html':'text/html','.js':'
 const server=http.createServer((req,res)=>{let file=path.join(root,new URL(req.url,'http://localhost').pathname==='/'?'index.html':new URL(req.url,'http://localhost').pathname);if(!fs.existsSync(file)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',types[path.extname(file)]||'text/plain');res.end(fs.readFileSync(file));});
 const vm=require('node:vm');const {execFileSync}=require('node:child_process');
 const baselineContext={window:{}};vm.runInNewContext(execFileSync('git',['show','dc47a7089a559256b1de54bcab8e9dea6e9dc95d:data.js'],{cwd:root}).toString(),baselineContext);
-const expectedEvents=[['09:30','Verzamelen bij Burger King op Schiphol + paspoortcheck'],['11:20','Vertrek Schiphol met HV6887'],['13:45','Aankomst Keflavík'],['±14:30','Vertrek vanaf Keflavík Airport'],['±15:00','Bridge Between Continents'],['±15:45','Gunnuhver Geothermal Area'],['±16:15','Vertrek richting Laugarvatn'],['±18:00','Aankomst accommodatie Laugarvatn'],['20:00','Diner, daarna kamers & avondprogramma'],['21:30','Naar bed']];
+const expectedEvents=[['09:30','Verzamelen bij Burger King op Schiphol + paspoortcheck'],['11:20','Vertrek Schiphol met HV6887'],['13:45','Aankomst Keflavík'],['±14:30','Vertrek vanaf Keflavík Airport'],['±15:00','Bridge Between Continents'],['±15:45','Gunnuhver Geothermal Area'],['±16:15','Vertrek vanaf Gunnuhver richting Seltún'],['±16:50–17:10','Seltún Geothermal Area (voorlopig, als weg en daglicht het toelaten)'],['±18:45–19:15','Aankomst accommodatie Laugarvatn'],['20:00','Diner, daarna kamers & avondprogramma'],['21:30','Naar bed']];
 const names=['Welkom in IJsland','Watervallen','Geologie & Ontspanning','Golden Circle & Reykjavík','Terugvlucht'];
-const stops=[['Keflavík Airport','Bridge Between Continents','Gunnuhver Geothermal Area','Laugarvatn'],['Laugarvatn','Seljalandsfoss','Skógafoss','Sólheimajökull','Reynisfjara','Vík','Laugarvatn'],['Laugarvatn','Þingvellir / Silfra','Kerið','Secret Lagoon','Laugarvatn'],['Laugarvatn','Gullfoss','Geysir / Strokkur','Reykjavík'],['Reykjavík','Keflavík Airport']];
+const stops=[['Keflavík Airport','Bridge Between Continents','Gunnuhver Geothermal Area','Seltún Geothermal Area','Laugarvatn'],['Laugarvatn','Seljalandsfoss','Skógafoss','Sólheimajökull','Reynisfjara','Vík','Laugarvatn'],['Laugarvatn','Þingvellir / Silfra','Kerið','Secret Lagoon','Laugarvatn'],['Laugarvatn','Gullfoss','Geysir / Strokkur','Reykjavík'],['Reykjavík','Keflavík Airport']];
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const url=`http://127.0.0.1:${server.address().port}`;
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
@@ -14,7 +14,7 @@ const stops=[['Keflavík Airport','Bridge Between Continents','Gunnuhver Geother
  const page=await ctx.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));await page.goto(url+'/#kaart');
  assert.deepEqual(await page.evaluate(()=>EXPEDITION.days.map(day=>day.title)),names);
  const originalDays = JSON.parse(JSON.stringify(baselineContext.window.EXPEDITION.days));
- assert.deepEqual(await page.evaluate(()=>EXPEDITION.days.map(day=>day.route)),originalDays.map(day=>day.route));
+ assert.deepEqual(await page.evaluate(()=>EXPEDITION.days.slice(1).map(day=>day.route)),originalDays.slice(1).map(day=>day.route));
  assert.deepEqual(await page.evaluate(()=>EXPEDITION.days[1].events),originalDays[1].events);
  const metadata=await page.evaluate(()=>['Bridge Between Continents, Iceland','Gunnuhver Geothermal Area, Iceland'].map(key=>EXPEDITION.routeLocations[key]));
  assert.deepEqual(metadata.map(location=>location.geoTheme),['platentektoniek / Mid-Atlantische Rug','geothermie / vulkanisme']);
@@ -25,7 +25,7 @@ const stops=[['Keflavík Airport','Bridge Between Continents','Gunnuhver Geother
    await page.setViewportSize({width,height:950});
    await page.goto(url+'/#dag-4');assert.match(await page.locator('.timeline').innerText(),/Hostel B47/);assert.match(await page.locator('.info-note').first().innerText(),/Hostel B47/);await page.goto(url+'/#praktisch');assert.match(await page.locator('main').innerText(),/Hostel B47/);
    await page.goto(url+'/#dag-1');assert.deepEqual(await page.locator('.event').evaluateAll(rows=>rows.map(row=>[row.querySelector('time').textContent,row.querySelector('p').textContent])),expectedEvents);
-   assert.match(await page.locator('.route-text').innerText(),/Bridge Between Continents → Gunnuhver Geothermal Area → Laugarvatn/);
+   assert.match(await page.locator('.route-text').innerText(),/Bridge Between Continents → Gunnuhver Geothermal Area → Seltún Geothermal Area → Laugarvatn/);
    for (let day=0;day<5;day++) {
      await page.goto(url+'/#dag-'+(day+1));
      assert.match(await page.locator('.daylight').innerText(),/Zonsopkomst \d\d:\d\d · Zonsondergang \d\d:\d\d[\s\S]*Lokale IJslandse tijd/);
