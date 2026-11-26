@@ -17,33 +17,58 @@ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http:
   await page.goto(url);assert.ok(await page.locator('#welcome').isVisible());assert.equal(await page.locator('#welcome input').count(),2);assert.equal(await page.locator('#welcome [data-bus]').count(),0);
   const schoolLogoSource=await page.evaluate(()=>EXPEDITION.heroLogo);
   assert.equal(schoolLogoSource,'assets/maris-logo.png');
-  for(const design of ['v1','v2','v3','v4','v5'])for(const width of [320,375,1440]){
-    await page.evaluate(choice=>applyDesign(choice),design);await page.setViewportSize({width,height:900});
+  for(const width of [320,375,1440]){
+    await page.setViewportSize({width,height:900});
     const logo=page.locator('#welcome .school-logo');await logo.evaluate(img=>img.decode());
     assert.deepEqual(await logo.evaluate(img=>[img.naturalWidth,img.naturalHeight]),[495,430]);
     const logoBox=await logo.boundingBox(), titleBox=await page.locator('#welcome-title').boundingBox(), inputBox=await page.locator('#welcome input[name=firstName]').boundingBox();
     assert.ok(logoBox.y+logoBox.height<=titleBox.y,'Welcome logo above title');assert.ok(logoBox.y+logoBox.height<inputBox.y,'Welcome logo above name field');
     assert.equal(await logo.evaluate(img=>getComputedStyle(img).objectFit),'contain');
-    assert.equal(await page.locator('.brand .school-logo').getAttribute('src'),schoolLogoSource);if(['v5'].includes(design))assert.equal(await page.locator('.hero-logo').count(),0);else assert.equal(await page.locator('.hero-logo').getAttribute('src'),schoolLogoSource);
+    assert.equal(await page.locator('.brand .school-logo').getAttribute('src'),schoolLogoSource);assert.equal(await page.locator('.hero-logo').count(),0);
     assert.ok(await page.locator('#welcome').evaluate(el=>el.scrollWidth<=el.clientWidth),'Welcome has no horizontal clipping');
   }
-  await page.evaluate(()=>{applyDesign('v1');render();});await page.setViewportSize({width:375,height:812});
+  await page.setViewportSize({width:375,height:812});
   await page.locator('#welcome input[name=firstName]').fill('Testreiziger');await page.locator('#welcome input[name=className]').fill('4T');await page.getByRole('button',{name:'Start mijn expeditie'}).click();
   assert.ok(await page.locator('#welcome').isHidden());assert.ok((await page.locator('.profile-greeting').innerText()).includes('Testreiziger'));assert.equal(await page.locator('.profile-greeting .pill').count(),0);
   await page.reload();assert.ok(await page.locator('#welcome').isHidden());await page.goto(url+'/#paklijst');assert.ok(await page.getByLabel('Winterjas',{exact:true}).isChecked());
   await page.goto(url+'/#profiel');await page.locator('#profile-form input[name=firstName]').fill('Gewijzigd');await page.locator('#profile-form input[name=className]').fill('4B');await page.getByRole('button',{name:'Profiel opslaan'}).click();assert.ok((await page.locator('#profile-saved').innerText()).includes('opgeslagen'));await page.locator('[data-bus="2"]').click();
   await page.reload();assert.equal(await page.locator('#profile-form input[name=firstName]').inputValue(),'Gewijzigd');assert.equal(await page.locator('[data-bus="2"]').getAttribute('aria-pressed'),'true');assert.ok((await page.locator('main').innerText()).includes('geen pushberichten'));assert.equal(await page.evaluate(()=>window.ExpeditionServices.push.enabled),false);
-  for(const design of ['v1','v2','v3','v4','v5']){
-    await page.locator(`[data-design-choice=${design}]`).click();await page.reload();assert.equal(await page.evaluate(()=>document.documentElement.dataset.design),design);
+  for(const mode of ['light','dark']){
+    await page.emulateMedia({colorScheme:mode});
+    await page.waitForFunction(mode=>document.documentElement.dataset.theme===mode,mode);
     for(const width of [320,375,430,1440]){
       await page.setViewportSize({width,height:900});
       for(const route of ['home','profiel','spelletjes','quiz','bingo','raadplek','30seconds','challenges','fotos','aurora']){
-        await page.goto(url+'/#'+route);assert.equal(await page.locator('h1').count(),1);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${design}/${route}/${width} overflow`);
+        await page.goto(url+'/#'+route);assert.equal(await page.locator('h1').count(),1);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${mode}/${route}/${width} overflow`);
       }
     }
-    await page.goto(url+'/#home');assert.equal(await page.locator('.geo-identity').isVisible(),['v3','v5'].includes(design));
+    await page.goto(url+'/#home');assert.ok(await page.locator('.geo-identity').isVisible());
     await page.goto(url+'/#paklijst');assert.ok(await page.getByLabel('Winterjas',{exact:true}).isChecked());
   }
+  await page.goto(url+'/#home');
+  assert.equal(await page.locator('.design-switcher').count(),0);
+  assert.equal(await page.locator('.mobile-shortcut').count(),4);
+  assert.equal(await page.locator('.mobile-day-strip>a').count(),5);
+  assert.match(await page.locator('.mobile-departure').innerText(),/09:30[\s\S]*Burger King/);
+  const countdown = await page.evaluate(()=>{
+    updateGeoCountdown(Date.parse('2027-01-30T08:30:00Z'));
+    const result = [...document.querySelectorAll('#geo-countdown-value strong')].map(el=>el.textContent);
+    updateGeoCountdown(Date.parse('2027-01-31T08:30:00Z'));
+    return [result,document.querySelector('#geo-countdown-value').textContent];
+  });
+  assert.deepEqual(countdown,[['01','00','00','00'],'De expeditie is begonnen!']);
+  await page.getByRole('button',{name:'Donkere modus'}).click();
+  await page.reload();
+  assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+  await page.goto(url+'/#paklijst');
+  assert.equal(await page.getByLabel(/handdoek/i).count(),0);
+  assert.ok(await page.getByLabel('Slippers').isVisible());
+  await page.getByLabel('Kopie paspoort ouder/verzorger').check();
+  for (const text of ['40 × 30 × 20 cm','55 × 40 × 25 cm','10 kg','Geen ruimbagage inbegrepen','26 november 2026']) {
+    assert.ok((await page.locator('main').innerText()).includes(text));
+  }
+  await page.goto(url+'/#praktisch');
+  assert.match(await page.locator('main').innerText(),/Dinsdag 5 januari 2027 · 7e lesuur[\s\S]*3 kamers van 6 personen[\s\S]*1 kamer van 5 personen/);
   await page.goto(url+'/#quiz');await page.locator('[data-answer="0"]').click();assert.ok((await page.locator('#quiz-feedback').textContent()).includes('Goed!'));await page.goto(url+'/#spelletjes');await page.goto(url+'/#quiz');assert.ok(await page.locator('#quiz-next').isVisible());
   const answers=[0,1,2,1,0];for(let i=0;i<answers.length;i++){if(i>0)await page.locator(`[data-answer="${answers[i]}"]`).click();await page.locator('#quiz-next').click();}
   assert.ok((await page.locator('.game-result').innerText()).includes('5 / 5'));await page.locator('[data-quiz-reset]').click();assert.equal(await page.locator('[data-answer]').count(),3);
@@ -61,9 +86,9 @@ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http:
   await page.setViewportSize({width:1440,height:1000});await page.goto(url+'/#home');await page.screenshot({path:'/tmp/master-geo-desktop.png',fullPage:true});await page.setViewportSize({width:375,height:812});await page.screenshot({path:'/tmp/master-geo-mobile.png',fullPage:true});
   await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await ctx.setOffline(true);
   for(const route of ['profiel','bingo','spelletjes','fotos','aurora','paklijst']){await page.goto(url+'/#'+route);await page.reload();assert.equal(await page.locator('h1').count(),1);assert.ok(await page.locator('#welcome').isHidden());}
-  assert.ok(await page.getByLabel('Winterjas',{exact:true}).isChecked());await page.goto(url+'/#profiel');assert.equal(await page.locator('[data-bus="2"]').getAttribute('aria-pressed'),'true');await page.goto(url+'/#bingo');assert.equal(await page.locator('[data-bingo="0"]').getAttribute('aria-pressed'),'true');await page.goto(url+'/#aurora');await page.locator('[data-aurora-refresh]').click();await page.waitForFunction(()=>!auroraState.loading);assert.ok((await page.locator('main').innerText()).includes('offline'));
+  assert.ok(await page.getByLabel('Winterjas',{exact:true}).isChecked());assert.ok(await page.getByLabel('Kopie paspoort ouder/verzorger').isChecked());await page.goto(url+'/#profiel');assert.equal(await page.locator('[data-bus="2"]').getAttribute('aria-pressed'),'true');await page.goto(url+'/#bingo');assert.equal(await page.locator('[data-bingo="0"]').getAttribute('aria-pressed'),'true');await page.goto(url+'/#aurora');await page.locator('[data-aurora-refresh]').click();await page.waitForFunction(()=>!auroraState.loading);assert.ok((await page.locator('main').innerText()).includes('offline'));
   // Onboarding itself also works after the shell is installed offline.
   await page.evaluate(()=>localStorage.removeItem('expeditie-ijsland-2027-profile'));await page.reload();assert.ok(await page.locator('#welcome').isVisible());
-  assert.deepEqual(errors,[]);console.log('PASS: five themes, onboarding/profile/bus persistence, old checklist retained, five offline games, photo filters/moderation placeholder, push placeholder, valid/stale/unavailable Aurora fixtures, mobile/desktop and offline onboarding. Live APIs were mocked, not claimed verified.');
+  assert.deepEqual(errors,[]);console.log('PASS: mobile GEO, system theme and saved override, baggage and information meeting, onboarding/profile/bus persistence, old checklist retained, five offline games, photo filters/moderation placeholder, push placeholder, valid/stale/unavailable Aurora fixtures, mobile/desktop and offline onboarding. Live APIs were mocked, not claimed verified.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>{server.closeAllConnections();server.close();});

@@ -6,8 +6,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const originalApp = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
-const legacyApp = originalApp.replace('<h1>Expeditie<br><em>IJsland</em></h1>', '<h1>Oude versie</h1>').replace(/<span class="day-label">DAG \$\{i\+1\}<\/span>/g, '<span class="pill">DAG 0${i+1}</span>').replace(/if \('serviceWorker' in navigator\) \{[\s\S]*$/, "navigator.serviceWorker.register('./sw.js');");
-const legacyWorker = `const CACHE='expeditie-v3';const FILES=['./','./index.html','./app.js','./data.js','./style.css'];self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting();});self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(new URL(e.request.url).origin===self.location.origin)e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request)));});`;
+const mobileHome = fs.readFileSync(path.join(root, 'v5.js'), 'utf8');
+const homeTitle = '<h1>Expeditie<br><em>IJsland</em></h1>';
+const legacyApp = originalApp.replace(/<span class="day-label">DAG \$\{i\+1\}<\/span>/g, '<span class="pill">DAG 0${i+1}</span>').replace(/if \('serviceWorker' in navigator\) \{[\s\S]*$/, "navigator.serviceWorker.register('./sw.js');");
+const legacyWorker = `const CACHE='expeditie-v3';const FILES=['./','./index.html','./app.js','./v5.js','./data.js','./style.css'];self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting();});self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(new URL(e.request.url).origin===self.location.origin)e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request)));});`;
 let deployment = 'legacy';
 const counts = {};
 const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
@@ -18,7 +20,8 @@ const server = http.createServer((req, res) => {
   if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
   let body = fs.readFileSync(file);
   if (pathname === '/sw.js' && deployment === 'legacy') body = legacyWorker;
-  if (pathname === '/app.js') body = deployment === 'legacy' ? legacyApp : deployment === 'next' ? originalApp.replace('<h1>Expeditie<br><em>IJsland</em></h1>', '<h1>Nieuwe deployment</h1>') : originalApp;
+  if (pathname === '/app.js' && deployment === 'legacy') body = legacyApp;
+  if (pathname === '/v5.js' && deployment !== 'current') body = mobileHome.replace(homeTitle, deployment === 'legacy' ? '<h1>Oude versie</h1>' : '<h1>Nieuwe deployment</h1>');
   if (pathname === '/data.js' && deployment === 'next') body = body.toString().replace('travelers: 27', 'travelers: 28');
   if ((pathname === '/' || pathname === '/index.html') && deployment === 'next') body = body.toString().replace('<body>', '<body data-deployment="next">');
   if (pathname === '/style.css' && deployment === 'next') body = body.toString() + '\n.day-label{font-size:48px}';
@@ -46,7 +49,7 @@ const server = http.createServer((req, res) => {
     await page.evaluate(()=>{navigator.serviceWorker.getRegistration().then(registration=>registration.update());});
     await page.waitForFunction(()=>document.querySelector('.hero h1')?.textContent==='ExpeditieIJsland',null,{timeout:15000});
     await page.waitForFunction(async()=>!(await caches.keys()).includes('expeditie-v3'));
-    console.log('V1.1 loaded');await page.goto(url + '/#programma');
+    console.log('Current app loaded');await page.goto(url + '/#programma');
     assert.deepEqual(await page.locator('.day-label').allTextContents(),['DAG 1','DAG 2','DAG 3','DAG 4','DAG 5']);
     assert.ok(await page.locator('.day-label').evaluateAll(nodes=>nodes.every(n=>parseFloat(getComputedStyle(n).fontSize)>=40)));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -54,9 +57,9 @@ const server = http.createServer((req, res) => {
     console.log('Offline checks');await context.setOffline(true);await page.reload();assert.ok(await page.getByLabel('Muts',{exact:true}).isChecked());
     await page.goto(url + '/#home');assert.equal(await page.locator('.hero h1').innerText(),'Expeditie\nIJsland');
     assert.equal(await page.locator('.hero-island').count(),0);
-    await page.locator('.hero-logo').evaluate(img=>img.decode());
-    assert.equal(await page.locator('.hero-logo').getAttribute('src'),'assets/maris-logo.png');
-    assert.equal(await page.locator('.hero-logo').evaluate(img=>img.naturalWidth),495);
+    await page.locator('.brand .school-logo').evaluate(img=>img.decode());
+    assert.equal(await page.locator('.brand .school-logo').getAttribute('src'),'assets/maris-logo.png');
+    assert.equal(await page.locator('.brand .school-logo').evaluate(img=>img.naturalWidth),495);
     assert.equal(await page.locator('.brand .school-logo').getAttribute('src'),'assets/maris-logo.png');
     // Zelfde sw.js, gewijzigde HTML/CSS/JS/data: reconnect moet ook die deployment ophalen.
     console.log('Reconnect check');deployment='next';await context.setOffline(false);
@@ -79,16 +82,11 @@ const server = http.createServer((req, res) => {
       for (const logo of [null,mockLogo]) {
         await page.evaluate(value=>{EXPEDITION.heroLogo=value;render();},logo);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-        const title = await page.locator('.hero h1').boundingBox();
         if (logo) {
-          const image=page.locator('.hero-logo');await image.evaluate(img=>img.decode());
           assert.equal(await page.locator('.brand .school-logo').getAttribute('src'),logo);
           assert.equal(await page.locator('#welcome .school-logo').getAttribute('src'),logo);
           assert.equal(await page.locator('.brand .school-logo').evaluate(img=>getComputedStyle(img).objectFit),'contain');
           assert.equal(await page.locator('#welcome .school-logo').evaluate(img=>getComputedStyle(img).objectFit),'contain');
-          const box=await image.boundingBox();
-          assert.ok(box.y+box.height<=title.y,'Logo valt niet over de titel');
-          assert.equal(await image.evaluate(img=>getComputedStyle(img).objectFit),'contain');
         }
       }
     }
@@ -98,10 +96,10 @@ const server = http.createServer((req, res) => {
     await page.screenshot({path:'/tmp/expeditie-hero-mobile.png',fullPage:true});
     const before = counts['/index.html'];
     await page.evaluate(()=>navigator.serviceWorker.controller.postMessage({type:'CHECK_APP_UPDATE'}));
-    await page.waitForFunction(async()=>{const cache=await caches.open('expeditie-v32');return Boolean(await cache.match('./app.js'));});
+    await page.waitForFunction(async()=>{const cache=await caches.open('expeditie-v33');return Boolean(await cache.match('./app.js'));});
     await page.waitForTimeout(400);
     assert.ok(counts['/index.html']-before<=1,'Ongewijzigde bestanden veroorzaken geen reload-loop');
     assert.deepEqual(errors,[]);
-    console.log('PASS: upgrade legacy V1 → V1.1, HTTP-cache bypass, large mobile day labels, offline navigation, reconnect/foreground update without sw.js change, CSS/data refresh, packing preserved, responsive hero/map/logo, no reload loop or JS errors.');
+    console.log('PASS: upgrade legacy worker, HTTP-cache bypass, large mobile day labels, offline navigation, reconnect/foreground update without sw.js change, CSS/data refresh, packing preserved, responsive hero/map/logo, no reload loop or JS errors.');
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>{server.closeAllConnections();server.close();});

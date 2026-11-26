@@ -12,33 +12,14 @@ function dashboardIcon(name) {
   };
   return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]||paths.meer}"/></svg>`;
 }
-function dashboardHome() {
-  const cards=[
-    ['programma','Programma','Dag tot dag overzicht van onze reis'],
-    ['kaart','Locaties','Alle routes en stops van onze expeditie'],
-    ['paklijst','Paklijst','Vink af wat al in je tas zit'],
-    ['praktisch','Praktische info','Belangrijke regels en afspraken'],
-    ['profiel','Mijn expeditie','Jouw naam, klas en bus'],
-    ['podcast','Podcast','Verhalen van onze expeditie']
-  ];
-  const featured=D.days[1];
-  return `<section class="hero dashboard-hero"><div class="hero-logo-slot">${schoolLogoMarkup('hero-logo')}</div><div class="hero-content"><div class="hero-heading"><div class="dashboard-title"><h1>Expeditie<br><em>IJsland</em></h1><span class="dashboard-school">${e(D.school)}</span></div></div><div class="dashboard-hero-details"><div class="hero-meta"><span>${D.days.length} dagen · ${D.travelers} reizigers</span><span>${e(D.dates)}</span></div><p>Vuur onder je voeten. Noorderlicht boven je hoofd.<br>Vijf dagen IJsland die je niet vergeet.</p><a class="button" href="#programma">Ontdek het programma <span>→</span></a></div></div></section>
-    <div class="dashboard-cards">${cards.map(([page,title,description])=>`<a class="dashboard-card" href="#${page}">${dashboardIcon(page)}<strong>${title}</strong><p>${description}</p><span class="dashboard-arrow" aria-hidden="true">→</span></a>`).join('')}</div>
-    <section class="dashboard-intro"><div><h2>Welkom bij Expeditie IJsland!</h2><p>Hier vind je het programma, de reislocaties, je paklijst en praktische informatie voor onze expeditie.</p>${profileGreeting()}<a class="dashboard-more" href="#meer">Ontdek alle functies →</a></div><a class="dashboard-feature" href="#dag-2"><img src="assets/v5-ice-landscape.webp" alt="IJslandlandschap uit de ontwerpreferentie" width="273" height="172"><div><span class="eyebrow">${e(featured.date)}</span><h2>Dag 2 — ${e(featured.title)}</h2><p>${e(featured.theme)}</p><span>${e(featured.route.slice(1,-1).map(stop=>D.routeLocations[stop]?.name||stop.replace(', Iceland','')).join(' · '))}</span></div><span class="dashboard-arrow" aria-hidden="true">→</span></a></section>
-    <a class="dashboard-aurora" href="#aurora">🌌 Aurora Watch · ${e(D.aurora.location)} <span>Bekijk actuele bronnen →</span></a>
-    <div class="dashboard-wave" aria-hidden="true"><svg viewBox="0 0 1440 110" preserveAspectRatio="none"><path d="M0 55Q190-15 420 45T870 55T1440 45V110H0Z" fill="#be72b9"/><path d="M0 75Q190 0 420 65T870 75T1440 55V110H0Z" fill="#e6c4e2"/><path d="M0 110Q180 85 420 105T880 75T1440 80V110Z" fill="#951b81"/></svg></div>`;
-}
-
-// V5 mobile GEO edition: the same data and pages, with shortcuts before field notes.
 function mobileGeoHome(){
   const shortcuts=[['programma','Programma','Alle vijf reisdagen'],['kaart','Route','Stops en GEO-veldwerk'],['podcast','Podcast','Verhalen van onderweg'],['praktisch','Praktische info','Goed voorbereid']];
   const extras=tiles.filter(([route])=>route!=='paklijst'&&!shortcuts.some(([shortcut])=>shortcut===route));
   const first=D.days[0];
-  const dayPhotos=['v5-valley.webp','v5-ice-landscape.webp','v5-waterfall.webp','v5-sky.webp','v5-valley.webp'];
   return `<section class="hero mobile-geo-hero"><div class="hero-content"><span class="geo-route-badge">${e(D.geo.badge)}</span><div class="hero-heading"><h1>Expeditie<br><em>IJsland</em></h1><span class="mobile-north" aria-hidden="true">N<br>↑</span></div><p>Vuur onder je voeten. Noorderlicht boven je hoofd.</p><div class="hero-meta"><span>${e(D.dates)}</span><span>${D.travelers} reizigers</span></div>${geoHomeIdentity(false)}<a class="button" href="#programma">Ontdek het programma <span>→</span></a><div class="mobile-field-mark" aria-hidden="true">65° N · 19° W <span>GEO / FIELD NOTES</span></div></div></section>
   <section class="mobile-shortcuts" aria-label="Snel naar">${shortcuts.map(([route,title,subtitle])=>`<a href="#${route}" class="mobile-shortcut">${dashboardIcon(route)}<strong>${title}</strong><small>${subtitle}</small><span aria-hidden="true">↗</span></a>`).join('')}</section>
   ${profileGreeting()}
-  <section class="mobile-days"><div class="section-label"><span>ONZE REIS · ${D.days.length} DAGEN</span><a href="#programma">Alles bekijken →</a></div><div class="mobile-day-strip">${D.days.map((day,index)=>`<a href="#dag-${index+1}">${document.documentElement.dataset.design==='wanderlust'?`<img class="wander-day-image" src="assets/${dayPhotos[index]}" alt="" width="195" height="122" loading="lazy">`:''}<strong>DAG ${index+1}</strong><span>${e(day.icon)}</span><h2>${e(day.title)}</h2><small>${e(day.date)}</small></a>`).join('')}</div></section>
+  <section class="mobile-days"><div class="section-label"><span>ONZE REIS · ${D.days.length} DAGEN</span><a href="#programma">Alles bekijken →</a></div><div class="mobile-day-strip">${D.days.map((day,index)=>`<a href="#dag-${index+1}"><strong>DAG ${index+1}</strong><span>${e(day.icon)}</span><h2>${e(day.title)}</h2><small>${e(day.date)}</small></a>`).join('')}</div></section>
   <a class="mobile-departure" href="#dag-1"><span class="eyebrow">DE START VAN ONZE EXPEDITIE</span><strong>${e(first.title)}</strong><span>${e(first.date)} · ${e(first.events[0][0])}</span><small>${e(first.events[0][1])} →</small></a>
   <div class="section-label"><span>MEER ONTDEKKEN</span><span>GEO FUTURE ROUTE</span></div>${tileGrid(extras)}
   <a class="aurora-home panel" href="#aurora"><span>🌌</span><div><strong>Aurora Watch · Laugarvatn</strong><small>Bekijk actuele bronnen en de bewolking →</small></div></a>

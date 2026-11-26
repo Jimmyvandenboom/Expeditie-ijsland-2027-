@@ -1,6 +1,6 @@
 // GEO is een presentatielaag op dezelfde componenten en dezelfde centrale reisdata.
 function geoHomeIdentity(includeBadge=true) {
-  return `<div class="geo-only geo-identity">${includeBadge?`<span class="geo-route-badge">${e(D.geo.badge)}</span>`:''}<div class="geo-countdown" aria-label="Countdown tot vertrek"><span class="geo-countdown-label">TOT VERTREK</span><div id="geo-countdown-value"></div><small>Verzamelen op school · Nederlandse tijd</small></div></div>`;
+  return `<div class="geo-only geo-identity">${includeBadge?`<span class="geo-route-badge">${e(D.geo.badge)}</span>`:''}<div class="geo-countdown" aria-label="Countdown tot vertrek"><span class="geo-countdown-label">TOT VERTREK</span><div id="geo-countdown-value"></div><small>Verzameltijd · Nederlandse tijd</small></div></div>`;
 }
 function geoLocationSection(dayIndex) {
   const locations = Number.isInteger(dayIndex) ? D.geo.locations.filter(location=>D.days[dayIndex].route.some(stop=>stop.startsWith(location.routeName))) : D.geo.locations;
@@ -20,4 +20,4 @@ function updateGeoCountdown(now=Date.now()) {
   const values=[Math.floor(seconds/86400),Math.floor(seconds%86400/3600),Math.floor(seconds%3600/60),seconds%60];
   target.innerHTML=values.map((value,i)=>`<span class="geo-countdown-unit"><strong>${String(value).padStart(2,'0')}</strong><span>${['dagen','uur','min','sec'][i]}</span></span>`).join('');
 }
-window.GeoUI={refresh:()=>updateGeoCountdown(),start:()=>{updateGeoCountdown();setInterval(()=>{if(['v3','v5','wanderlust'].includes(document.documentElement.dataset.design)&&document.visibilityState==='visible')updateGeoCountdown();},1000);}};
+window.GeoUI={refresh:()=>updateGeoCountdown(),start:()=>{updateGeoCountdown();setInterval(()=>{if(document.visibilityState==='visible')updateGeoCountdown();},1000);}};

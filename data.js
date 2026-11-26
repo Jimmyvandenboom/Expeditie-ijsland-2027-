@@ -1,18 +1,30 @@
 const REYKJAVIK_HOSTEL = 'Hostel B47';
+const LAUGARVATN_PHOTO = 'https://commons.wikimedia.org/wiki/File:H%C3%A9ra%C3%B0ssk%C3%B3linn_%C3%A1_Laugarvatni.jpg';
 window.EXPEDITION = {
   heroLogo: 'assets/maris-logo.png',
   title: 'EXPEDITIE IJSLAND 2027', school: 'Maris College Bohemen', dates: '31 januari – 4 februari 2027', travelers: 27,
-  practical: { guides: ['Mw. C. de Jong','Mr. J. van den Boom','Mr. Durmaz','Mr. Vink'], accommodation: 'Héraðsskólinn / The Old School', address: 'Laugarbraut 2, 840 Laugarvatn, Iceland', reykjavik: `${REYKJAVIK_HOSTEL} · Reykjavík · overnachting dag 4`, emergencyMessage: 'Bij een noodgeval: neem direct contact op met één van de begeleiders. Het noodnummer wordt tijdens de informatieavond gedeeld.', communication: 'Teams IJsland 2027' },
+  practical: { guides: ['Mw. C. de Jong','Mr. J. van den Boom','Mr. Durmaz','Mr. Vink'], accommodation: 'Héraðsskólinn / The Old School', accommodationPhotoSource: LAUGARVATN_PHOTO, address: 'Laugarbraut 2, 840 Laugarvatn, Iceland', reykjavik: `${REYKJAVIK_HOSTEL} · Reykjavík · overnachting dag 4`, emergencyMessage: 'Bij een noodgeval: neem direct contact op met één van de begeleiders. Het noodnummer wordt tijdens de informatiebijeenkomst gedeeld.', communication: 'Teams IJsland 2027' },
+  meeting: {
+    date: 'Dinsdag 5 januari 2027', period: '7e lesuur',
+    hostel: REYKJAVIK_HOSTEL, men: [3, 6], women: [1, 5]
+  },
+  baggage: {
+    small: '40 × 30 × 20 cm', cabin: '55 × 40 × 25 cm', total: '10 kg',
+    source: 'https://www.transavia.com/service/nl-nl/bagage/bagage-in-de-cabine/hoeveel-meenemen',
+    checked: '26 november 2026'
+  },
+  daylightSource: 'https://astral.readthedocs.io/en/stable/',
+  thingvellirDrive: { minutes: 30, source: 'https://www.rome2rio.com/s/Laugarvatn/%C3%9Eingvellir' },
   days: [
-    { date: 'Zondag 31 januari', title: 'Welkom in IJsland', theme: 'Tussen twee continenten', icon: '✈️', events: [['08:30','Verzamelen Maris Bohemen + paspoortcheck'],['11:20','Vertrek Schiphol met HV6887'],['13:45','Aankomst Keflavík'],['±14:30','Vertrek vanaf Keflavík Airport'],['±15:00','Bridge Between Continents'],['±15:45','Gunnuhver Geothermal Area'],['±16:15','Vertrek richting Laugarvatn'],['±18:00','Aankomst accommodatie Laugarvatn'],['19:00','Diner'],['20:00','Kamers & avondprogramma'],['21:30','Naar bed']], route: ['Keflavík International Airport, Iceland','Bridge Between Continents, Iceland','Gunnuhver Geothermal Area, Iceland','Laugarvatn, Iceland'] },
-    { date: 'Maandag 1 februari', title: 'Watervallen', theme: 'Watervallen, ijs & zwart zand', icon: '🌊', events: [['08:00','Ontbijt + lunchpakket maken'],['09:00','Vertrek Laugarvatn'],['10:00–11:00','Seljalandsfoss'],['11:30–13:00','Skógafoss + lunch'],['13:30–14:30','Sólheimajökull – wandeling'],['15:00–16:00','Reynisfjara – zwart strand'],['16:15–17:00','Vík – boodschappen Krónan'],['19:30','Aankomst Laugarvatn'],['20:00','Diner'],['22:00','Aurora Lookout'],['23:00','Terug / bed']], route: ['Laugarvatn, Iceland','Seljalandsfoss, Iceland','Skógafoss, Iceland','Sólheimajökull, Iceland','Reynisfjara, Iceland','Vík, Iceland','Laugarvatn, Iceland'] },
-    { date: 'Dinsdag 2 februari', title: 'Geologie & Ontspanning', theme: 'Aardplaten ontmoeten warm water', icon: '♨️', events: [['08:00','Ontbijt + lunchpakket'],['09:00','Vertrek'],['09:00–12:00','Þingvellir / Silfra wandeling'],['12:45–13:15','Kerið + lunch'],['14:45–17:00','Secret Lagoon'],['17:30','Laugarvatn'],['18:00','Spelletjes / vrije tijd'],['20:00','Optioneel Aurora Lookout'],['23:00','Bed']], route: ['Laugarvatn, Iceland','Silfra, Thingvellir, Iceland','Kerið, Iceland','Secret Lagoon, Iceland','Laugarvatn, Iceland'] },
-    { date: 'Woensdag 3 februari', title: 'Golden Circle & Reykjavík', theme: 'Van natuurkracht naar stadslicht', icon: '🌋', events: [['08:00','Ontbijt + tassen pakken'],['09:00','Vertrek Laugarvatn'],['09:30–10:30','Gullfoss'],['10:45–13:00','Geysir / Strokkur'],['±15:00','Aankomst Reykjavík'],['15:00–18:30','Reykjavík ontdekken'],['18:30–19:30','Diner Reykjavík'],['±20:00',`${REYKJAVIK_HOSTEL} / overnachting Reykjavík`]], route: ['Laugarvatn, Iceland','Gullfoss, Iceland','Geysir, Iceland','Reykjavík, Iceland'] },
-    { date: 'Donderdag 4 februari', title: 'Terugvlucht', theme: 'Een rugzak vol herinneringen', icon: '🛫', events: [['07:00','Opstaan, inpakken en kamer opruimen'],['08:30','Ontbijt'],['09:30','Vertrek Keflavík Airport'],['11:30','Aankomst luchthaven'],['14:45','Vlucht HV6888 → Schiphol'],['18:55','Aankomst Schiphol'],['20:30','Verwachte aankomst Maris College Bohemen']], route: ['Reykjavík, Iceland','Keflavík International Airport, Iceland'] }
+    { date: 'Zondag 31 januari', daylight: { stop: 'Keflavík International Airport, Iceland', sunrise: '10:14', sunset: '17:15' }, title: 'Welkom in IJsland', theme: 'Tussen twee continenten', icon: '✈️', events: [['09:30','Verzamelen bij Burger King op Schiphol + paspoortcheck'],['11:20','Vertrek Schiphol met HV6887'],['13:45','Aankomst Keflavík'],['±14:30','Vertrek vanaf Keflavík Airport'],['±15:00','Bridge Between Continents'],['±15:45','Gunnuhver Geothermal Area'],['±16:15','Vertrek richting Laugarvatn'],['±18:00','Aankomst accommodatie Laugarvatn'],['20:00','Diner, daarna kamers & avondprogramma'],['21:30','Naar bed']], route: ['Keflavík International Airport, Iceland','Bridge Between Continents, Iceland','Gunnuhver Geothermal Area, Iceland','Laugarvatn, Iceland'] },
+    { date: 'Maandag 1 februari', daylight: { stop: 'Laugarvatn, Iceland', sunrise: '10:05', sunset: '17:09' }, title: 'Watervallen', theme: 'Watervallen, ijs & zwart zand', icon: '🌊', events: [['08:00','Ontbijt + lunchpakket maken'],['09:00','Vertrek Laugarvatn'],['10:00–11:00','Seljalandsfoss'],['11:30–13:00','Skógafoss + lunch'],['13:30–14:30','Sólheimajökull – wandeling'],['15:00–16:00','Reynisfjara – zwart strand'],['16:15–17:00','Vík – boodschappen Krónan'],['19:30','Aankomst Laugarvatn'],['20:00','Diner'],['22:00','Aurora Lookout'],['23:00','Terug / bed']], route: ['Laugarvatn, Iceland','Seljalandsfoss, Iceland','Skógafoss, Iceland','Sólheimajökull, Iceland','Reynisfjara, Iceland','Vík, Iceland','Laugarvatn, Iceland'] },
+    { date: 'Dinsdag 2 februari', daylight: { stop: 'Silfra, Thingvellir, Iceland', sunrise: '10:04', sunset: '17:13' }, title: 'Geologie & Ontspanning', theme: 'Aardplaten ontmoeten warm water', icon: '♨️', events: [['08:00','Ontbijt + lunchpakket'],['09:30','Voorlopig vertrek richting Þingvellir'],['±10:00–12:00','Þingvellir / Silfra wandeling'],['12:00','Eigen lunch eten'],['12:45–13:15','Kerið'],['14:45–17:00','Secret Lagoon'],['17:30','Laugarvatn'],['18:00','Spelletjes / vrije tijd'],['19:30','Diner'],['20:00','Optioneel Aurora Lookout'],['23:00','Bed']], route: ['Laugarvatn, Iceland','Silfra, Thingvellir, Iceland','Kerið, Iceland','Secret Lagoon, Iceland','Laugarvatn, Iceland'] },
+    { date: 'Woensdag 3 februari', daylight: { stop: 'Reykjavík, Iceland', sunrise: '10:03', sunset: '17:21' }, title: 'Golden Circle & Reykjavík', theme: 'Van natuurkracht naar stadslicht', icon: '🌋', events: [['08:00','Ontbijt + tassen pakken'],['09:00','Vertrek Laugarvatn'],['09:30–10:30','Gullfoss'],['10:45–13:00','Geysir / Strokkur'],['±15:00','Aankomst Reykjavík'],['15:00–18:30','Vrije tijd in Reykjavík'],['19:00',`Verzamelen bij ${REYKJAVIK_HOSTEL}`],['19:30','Diner in Reykjavík'],['22:00',`Terug bij ${REYKJAVIK_HOSTEL}`],['23:00','Slapen']], route: ['Laugarvatn, Iceland','Gullfoss, Iceland','Geysir, Iceland','Reykjavík, Iceland'] },
+    { date: 'Donderdag 4 februari', daylight: { stop: 'Keflavík International Airport, Iceland', sunrise: '10:02', sunset: '17:28' }, title: 'Terugvlucht', theme: 'Een rugzak vol herinneringen', icon: '🛫', events: [['07:00','Opstaan, inpakken en kamer opruimen'],['08:30','Ontbijt'],['09:30','Vertrek naar Keflavík Airport'],['11:30','Aankomst luchthaven'],['14:45','Vlucht HV6888 → Schiphol'],['18:55','Aankomst Schiphol'],['19:30','Met de bus terug naar Bohemen'],['21:00','Verwachte aankomst op Bohemen']], route: ['Reykjavík, Iceland','Keflavík International Airport, Iceland'] }
   ],
   // Eén locatiecatalogus voor de embedded kaart en de bestaande centrale dagroutes.
   routeLocations: {
-    'Keflavík International Airport, Iceland': { name:'Keflavík Airport', lat:63.997, lng:-22.624 },
+    'Keflavík International Airport, Iceland': { name:'Keflavík Airport', description:'De internationale luchthaven ligt op het vulkanische schiereiland Reykjanes in het zuidwesten van IJsland.', lat:63.997, lng:-22.624 },
     // GEO-content voorbereid; audioSrc blijft null tot er echte audio beschikbaar is.
     // visited is een standaardwaarde voor toekomstige lokale bezoekregistratie.
     'Bridge Between Continents, Iceland': {
@@ -29,24 +41,24 @@ window.EXPEDITION = {
       podcastTitle:'Waarom kookt de aarde hier?', audioSrc:null,
       fact:'', lookTask:'', photoChallenge:'', visited:false
     },
-    'Laugarvatn, Iceland': { name:'Laugarvatn', lat:64.218, lng:-20.733 },
-    'Seljalandsfoss, Iceland': { name:'Seljalandsfoss', lat:63.6156, lng:-19.9886 },
-    'Skógafoss, Iceland': { name:'Skógafoss', lat:63.532, lng:-19.511 },
-    'Sólheimajökull, Iceland': { name:'Sólheimajökull', lat:63.532, lng:-19.370 },
-    'Reynisfjara, Iceland': { name:'Reynisfjara', lat:63.404, lng:-19.044 },
-    'Vík, Iceland': { name:'Vík', lat:63.418, lng:-19.006 },
-    'Silfra, Thingvellir, Iceland': { name:'Þingvellir / Silfra', lat:64.255, lng:-21.124 },
-    'Kerið, Iceland': { name:'Kerið', lat:64.041, lng:-20.885 },
-    'Secret Lagoon, Iceland': { name:'Secret Lagoon', lat:64.137, lng:-20.309 },
-    'Gullfoss, Iceland': { name:'Gullfoss', lat:64.327, lng:-20.121 },
-    'Geysir, Iceland': { name:'Geysir / Strokkur', lat:64.312, lng:-20.301 },
-    'Reykjavík, Iceland': { name:'Reykjavík', lat:64.147, lng:-21.940 }
+    'Laugarvatn, Iceland': { name:'Laugarvatn', description:'Het dorp ligt aan het gelijknamige meer. Aardwarmte verwarmt bronnen langs de oever. De eerste accommodatie zit in een voormalig schoolgebouw.', lat:64.218, lng:-20.733 },
+    'Seljalandsfoss, Iceland': { name:'Seljalandsfoss', description:'De Seljalandsá valt hier van een steile rotsrand die ooit deel uitmaakte van de zuidkust.', lat:63.6156, lng:-19.9886 },
+    'Skógafoss, Iceland': { name:'Skógafoss', description:'De rivier Skógá valt ongeveer 60 meter over een oude klif. Het vallende water schuurt het gesteente en verspreidt nevel.', lat:63.532, lng:-19.511 },
+    'Sólheimajökull, Iceland': { name:'Sólheimajökull', description:'Deze uitloper van de ijskap Mýrdalsjökull voert ijs naar een lager dal. Vulkanische as kan donkere banden op het ijs vormen.', lat:63.532, lng:-19.370 },
+    'Reynisfjara, Iceland': { name:'Reynisfjara', description:'Golven vermalen donker vulkanisch gesteente tot zand. De basaltzuilen vormen zich wanneer lava afkoelt en krimpt.', lat:63.404, lng:-19.044 },
+    'Vík, Iceland': { name:'Vík', description:'Het dorp ligt aan de zuidkust bij een zwart strand. Voor de kust staan de Reynisdrangar, steile rotsen van vulkanisch gesteente.', lat:63.418, lng:-19.006 },
+    'Silfra, Thingvellir, Iceland': { name:'Þingvellir / Silfra', description:'Þingvellir ligt in een slenk waar de aardkorst uit elkaar trekt. De Silfra-spleet is gevuld met helder grondwater.', lat:64.255, lng:-21.124 },
+    'Kerið, Iceland': { name:'Kerið', description:'In deze vulkanische krater ligt een meer. IJzerhoudend gesteente geeft delen van de kraterwand hun rode kleur.', lat:64.041, lng:-20.885 },
+    'Secret Lagoon, Iceland': { name:'Secret Lagoon', description:'Gamla Laugin ligt bij Flúðir. Warm water uit geothermische bronnen voedt het bad.', lat:64.137, lng:-20.309 },
+    'Gullfoss, Iceland': { name:'Gullfoss', description:'De rivier Hvítá stort in twee trappen in een diepe kloof. De rivier wordt onder meer gevoed door smeltwater van Langjökull.', lat:64.327, lng:-20.121 },
+    'Geysir, Iceland': { name:'Geysir / Strokkur', description:'Heet gesteente verwarmt grondwater in het dal Haukadalur. In de geiser Strokkur bouwt druk zich op tot het water omhoog spuit.', lat:64.312, lng:-20.301 },
+    'Reykjavík, Iceland': { name:'Reykjavík', description:'De hoofdstad ligt aan de baai Faxaflói. Haar naam betekent ongeveer rookbaai en verwijst naar opstijgende stoom.', lat:64.147, lng:-21.940 }
   },
   packing: {
-    'Documenten': ['Paspoort / ID','Verzekeringsbewijs','Pinpas'],
+    'Documenten': ['Paspoort / ID','Kopie paspoort ouder/verzorger','Verzekeringsbewijs','Pinpas'],
     'Kleding': ['Winterjas','Muts','Sjaal','Handschoenen','Thermokleding','Trui / hoodie','Lange mouwen','Ski- of joggingbroek','Ondergoed','Dikke sokken','Extra skisokken','Pyjama'],
     'Schoenen': ['Stevige waterdichte schoenen','Extra paar schoenen','Slippers'],
-    'Zwemmen': ['Zwemkleding','Kleine handdoek'],
+    'Zwemmen': ['Zwemkleding'],
     'Persoonlijk': ['Toilettas','Eventuele medicijnen'],
     'Elektronica': ['Telefoon','Oplader','Powerbank'],
     'Overig': ['Rugzak','Eten voor de heenreis','Spelletjes']
