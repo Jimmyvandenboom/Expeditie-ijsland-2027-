@@ -166,7 +166,7 @@ window.EXPEDITION = {
       { id:'reynisfjara', routeName:'Reynisfjara', name:'Reynisfjara', latitude:63.404, longitude:-19.044, theme:'nature', label:'Kust & vulkanisch landschap', symbol:'🌱', fact:'De basaltzuilen ontstonden toen lava afkoelde en kromp.', task:'Bekijk de vormen van de basaltzuilen vanaf veilige afstand. Blijf ruim uit de buurt van de zee.' }
     ]
   },
-  photos: { enabled: false, entries: [], moderationRequired: true },
+  photos: { shared: { url: 'https://fmoldagpadlcqmboxdxc.supabase.co', key: 'sb_publishable_L3TLXiNizbN9cF-IzlTsxw_Kiw433pp' }, enabled: false, entries: [], moderationRequired: true },
   push: { enabled: false, topics: ['Verzamelen en vertrek', 'Programmawijzigingen', 'Foto-opdrachten', 'Bus Battle', 'Aurora-alerts', 'Berichten van begeleiders'] },
   aurora: { location: 'Laugarvatn', latitude: 64.217, longitude: -20.733, officialURL: 'https://en.vedur.is/weather/forecasts/aurora/', kpURL: 'https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json', weatherURL: 'https://api.open-meteo.com/v1/forecast' },
   games: {

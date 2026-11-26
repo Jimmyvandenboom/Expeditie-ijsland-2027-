@@ -5,10 +5,13 @@
   "description": "Mobiele expeditiegids van Maris College Bohemen",
   "scripts": {
     "start": "python3 -m http.server 8000 --bind 0.0.0.0",
-    "check": "node --check app.js && node --check docenten.js && node --check modules.js && node --check geo.js && node --check location.js && node --check routes.js && node --check v5.js && node --check data.js && node --check sw.js",
-    "test": "node tests/service-worker-update.cjs && node tests/master-update.cjs && node tests/route-map.cjs && node tests/geo-learning.cjs && node tests/current-location.cjs"
+    "check": "node --check app.js && node --check docenten.js && node --check photos.js && node --check modules.js && node --check geo.js && node --check location.js && node --check routes.js && node --check v5.js && node --check data.js && node --check sw.js",
+    "test": "node tests/service-worker-update.cjs && node tests/master-update.cjs && node tests/route-map.cjs && node tests/geo-learning.cjs && node tests/current-location.cjs && node tests/shared-photos.cjs"
   },
   "devDependencies": {
     "playwright": "^1.63.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.119.2"
   }
 }

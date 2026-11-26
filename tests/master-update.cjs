@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');const assert=require('node:assert/strict');const http=require('node:http');const fs=require('node:fs');const path=require('node:path');
 const root=path.resolve(__dirname,'..');const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
-const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;const file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}res.writeHead(200,{'Content-Type':types[path.extname(file)]||'text/plain'});res.end(fs.readFileSync(file));});
+const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;const file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}res.writeHead(200,{'Content-Type':types[path.extname(file)]||'text/plain'});res.end(pathname === '/data.js' ? fs.readFileSync(file,'utf8').replace(/shared: \{[^}]+\}/, 'shared: null') : fs.readFileSync(file));});
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const url=`http://127.0.0.1:${server.address().port}`;
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
@@ -99,11 +99,12 @@ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http:
   await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await ctx.setOffline(true);
   for(const route of ['profiel','bingo','spelletjes','fotos','aurora','paklijst']){await page.goto(url+'/#'+route);await page.reload();assert.equal(await page.locator('h1').count(),1);assert.ok(await page.locator('#welcome').isHidden());}
   assert.ok(await page.getByLabel('Winterjas',{exact:true}).isChecked());assert.ok(await page.getByLabel('Kopie paspoort ouder/verzorger').isChecked());await page.goto(url+'/#profiel');assert.equal(await page.locator('[data-bus="2"]').getAttribute('aria-pressed'),'true');await page.goto(url+'/#bingo');assert.equal(await page.locator('[data-bingo="0"]').getAttribute('aria-pressed'),'true');await page.goto(url+'/#aurora');await page.locator('[data-aurora-refresh]').click();await page.waitForFunction(()=>!auroraState.loading);assert.ok((await page.locator('main').innerText()).includes('offline'));
-  // The portal opens through the bottom navigation, including after an offline reload.
-  await page.getByRole('link',{name:'Docentenportaal'}).click();
+  // The portal opens through Meer, including after an offline reload.
+  await page.locator('.bottom-nav a[href="#meer"]').click();
+  await page.getByRole('link',{name:/Docentenportaal/}).click();
   await page.reload();
   assert.equal(await page.locator('.podcast-scripts').count(),0);
-  assert.equal(await page.locator('.bottom-nav a[aria-current]').getAttribute('href'),'#docenten');
+  assert.equal(await page.locator('.bottom-nav a[aria-current]').getAttribute('href'),'#meer');
   await page.getByLabel('Code',{exact:true}).fill('verkeerd');
   await page.getByRole('button',{name:'Open portaal'}).click();
   assert.match(await page.locator('#staff-error').textContent(),/klopt niet/);

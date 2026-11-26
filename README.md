@@ -132,3 +132,11 @@ coördinaten. `audioSrc: null` betekent dat er nog geen podcastaudio bestaat.
 Lege contentvelden zijn gereserveerd voor later; `visited: false` is alleen
 een standaardwaarde voor toekomstige lokale bezoekregistratie. Er wordt
 geen bezoekstatus van leerlingen in de publieke reisdata opgeslagen.
+
+### Gezamenlijk fotoalbum
+
+`data.js` wijst met een publieke Supabase-sleutel naar het Expeditie IJsland Fotoalbum. Alleen accounts uit de reisgroep die in `public.expedition_photo_members` staan krijgen toegang. Maak de accounts uitsluitend aan in het Supabase Auth-dashboard en deel de aanmeldgegevens via het besloten schoolkanaal. Koppel daarna het gebruikers-ID aan de rol `student` of `teacher` in die tabel. Bij intrekken van toegang kan het lidmaatschap worden verwijderd. Gebruik de app nooit als locatie voor wachtwoorden of leerlingenlijsten.
+
+Foto’s verschijnen direct bij de gekozen reisdag. De app maakt van JPEG, PNG of WebP een kleinere JPEG zonder de originele afbeeldingsmetadata. Supabase houdt de opslag privé en controleert bij ieder verzoek of het account toegang heeft. Het verwijderen van bestanden gebeurt via de opslag-API en is uitsluitend toegestaan voor de rol `teacher`. De openbare code van het docentenportaal verleent geen rechten voor het fotoalbum.
+
+Het gedeelde album vereist internet. De browsertest gebruikt nagebootste Supabase-antwoorden om in twee browsers aanmelding, upload, dagfilters en verwijdering te controleren. Controleer na het koppelen van de reisaccounts op de echte site met een leerling- en docentlogin.
