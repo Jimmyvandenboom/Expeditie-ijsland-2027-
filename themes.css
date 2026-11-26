@@ -36,9 +36,7 @@
 [data-design="v5"] .bottom-nav a[aria-current]{background:#d4ee82;color:#172c25}
 [data-design="v5"] .page-heading h1{font-weight:850;letter-spacing:-.05em}
 [data-design="v5"] .day-grid{gap:20px}
-[data-design="v5"] .day-card{background:#d8e8a9;border:0;border-radius:12px 30px 12px 30px;padding:28px;border-bottom:5px solid #b3c986}
-[data-design="v5"] .day-card:nth-child(2n){background:#bde4e8;border-bottom-color:#90bfc6}
-[data-design="v5"] .day-card:nth-child(3){background:#eed0b6;border-bottom-color:#cead90}
+[data-design="v5"] .day-card{border:0;border-radius:12px 30px 12px 30px;padding:28px;border-bottom:5px solid #b3c986}
 [data-design="v5"] .day-label{font-family:Impact,'Arial Narrow',sans-serif;font-size:4rem;letter-spacing:0;font-weight:800;color:#19382d}
 [data-design="v5"] .day-top{margin-bottom:20px}
 [data-design="v5"] .day-top>span:last-child{font-size:44px}
@@ -167,7 +165,7 @@ dialog h2{font-size:30px;line-height:1.15}dialog .button{width:100%;margin:8px 0
 [data-design="v5"] .bottom-nav{background:#fff;border-color:#e4d9eb;box-shadow:0 -4px 25px #59105212}
 [data-design="v5"] .bottom-nav a{color:#795d7f}[data-design="v5"] .bottom-nav a[aria-current]{background:#951b81;color:#fff}
 
-[data-design="v5"] .day-card{background-color:#f4e8f6;border-bottom-color:#951b81}[data-design="v5"] .day-card:nth-child(2n){background-color:#e0f6ff;border-bottom-color:#00a8e8}[data-design="v5"] .day-card:nth-child(3){background-color:#f4e8f6;border-bottom-color:#951b81}[data-design="v5"] .day-label{color:#951b81}
+[data-design="v5"] .day-card{background-color:#f4e8f6;border-bottom-color:#951b81}[data-design="v5"] .day-card:nth-child(2n){background-color:#e0f6ff;border-bottom-color:#00a8e8}[data-design="v5"] .day-label{color:#951b81}
 [data-design="v5"] .geo-location-card{background:#fff;border-color:#e4d9eb}[data-design="v5"] .route-explorer{border-bottom-color:#00a8e8}
 [data-design="v5"] .status{background:#f3e5f5;color:#951b81}[data-design="v5"] .fact-strip{border-color:#e4d9eb}
 @media(max-width:750px){[data-design="v5"] .hero{background-image:url('assets/geo-future-layer.svg'),linear-gradient(160deg,#541451ed,#951b8190 65%,#00a8e850),url('assets/adventure-landscape.svg');min-height:0}[data-design="v5"] .tile-grid{gap:12px}[data-design="v5"] .geo-identity{margin-bottom:26px} }

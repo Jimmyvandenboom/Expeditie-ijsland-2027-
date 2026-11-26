@@ -55,7 +55,7 @@ function syncSchoolLogos() {
     image.onerror=()=>{slot.hidden=true;};slot.append(image);
   });
 }
-function programme() { return heading('DE REIS','Vijf dagen. Eén expeditie.','Van de eerste paspoortcheck tot de laatste herinnering. Alle tijden zijn lokale tijden; het programma kan wijzigen.') + `<div class="day-grid">${D.days.map((day,i) => `<a class="day-card day-${i}" href="#dag-${i+1}"><div class="day-top"><span class="day-label">DAG ${i+1}</span><span>${day.icon}</span></div><small>${e(day.date)}</small><h2>${e(day.title)}</h2><p>${e(day.theme)}</p><span class="day-bottom">${day.events.length} momenten <span>Bekijk dag →</span></span></a>`).join('')}</div><p class="info-note">IJsland is in februari 1 uur vroeger dan Nederland. Tijden met ± zijn bij benadering.</p>`; }
+function programme() { return heading('DE REIS','Vijf dagen. Eén expeditie.','Van de eerste paspoortcheck tot de laatste herinnering. Alle tijden zijn lokale tijden; het programma kan wijzigen.') + `<div class="day-grid">${D.days.map((day,i) => `<a class="day-card" href="#dag-${i+1}"><div class="day-top"><span class="day-label">DAG ${i+1}</span><span>${day.icon}</span></div><small>${e(day.date)}</small><h2>${e(day.title)}</h2><p>${e(day.theme)}</p><span class="day-bottom">${day.events.length} momenten <span>Bekijk dag →</span></span></a>`).join('')}</div><p class="info-note">IJsland is in februari 1 uur vroeger dan Nederland. Tijden met ± zijn bij benadering.</p>`; }
 function daylightPanel(day) {
   const { stop, sunrise, sunset } = day.daylight;
   const drive = D.thingvellirDrive;

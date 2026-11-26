@@ -38,6 +38,18 @@ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http:
     await page.waitForFunction(mode=>document.documentElement.dataset.theme===mode,mode);
     for(const width of [320,375,430,1440]){
       await page.setViewportSize({width,height:900});
+      await page.goto(url+'/#programma');
+      const cards = await page.locator('.day-card').evaluateAll(nodes=>nodes.map(node=>{
+        const style = getComputedStyle(node);
+        return [style.backgroundColor, style.backgroundImage];
+      }));
+      const colors = mode==='light' ? ['rgb(244, 232, 246)','rgb(224, 246, 255)'] : ['rgb(38, 30, 48)','rgb(32, 50, 60)'];
+      assert.equal(cards.length,5);
+      cards.forEach(([color,image],index)=>{
+        assert.equal(color,colors[index%2],`${mode}, dag ${index+1}, ${width}px`);
+        assert.match(image,/geo-future-layer\.svg/);
+        assert.doesNotMatch(image,/gradient/);
+      });
       for(const route of ['home','profiel','spelletjes','quiz','bingo','raadplek','30seconds','challenges','fotos','aurora']){
         await page.goto(url+'/#'+route);assert.equal(await page.locator('h1').count(),1);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${mode}/${route}/${width} overflow`);
       }
