@@ -24,7 +24,7 @@ const server = http.createServer((req, res) => {
   if (pathname === '/v5.js' && deployment !== 'current') body = mobileHome.replace(homeTitle, deployment === 'legacy' ? '<h1>Oude versie</h1>' : '<h1>Nieuwe deployment</h1>');
   if (pathname === '/data.js' && deployment === 'next') body = body.toString().replace('travelers: 27', 'travelers: 28');
   if ((pathname === '/' || pathname === '/index.html') && deployment === 'next') body = body.toString().replace('<body>', '<body data-deployment="next">');
-  if (pathname === '/style.css' && deployment === 'next') body = body.toString() + '\n.day-label{font-size:48px}';
+  if (pathname === '/themes.css' && deployment === 'next') body = body.toString() + '\n[data-design=v5] .day-label{font-size:48px}';
   // Simuleer lang gecachte appbestanden: de nieuwe strategie moet die HTTP-cache omzeilen.
   res.writeHead(200, {'Content-Type': types[path.extname(file)] || 'text/plain', 'Cache-Control':'public, max-age=3600'});
   res.end(body);
@@ -43,7 +43,7 @@ const server = http.createServer((req, res) => {
     console.log('Installing legacy');await page.goto(url + '/#home');
     await page.evaluate(()=>navigator.serviceWorker.ready);
     await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
-    assert.equal(await page.locator('.hero h1').innerText(),'Oude versie');
+    assert.equal(await page.locator('.hero h1').textContent(),'Oude versie');
     console.log('Upgrading legacy');deployment='current';
     // Oud appbestand heeft geen updatecode: trigger de normale browser-worker-update.
     await page.evaluate(()=>{navigator.serviceWorker.getRegistration().then(registration=>registration.update());});
@@ -55,7 +55,7 @@ const server = http.createServer((req, res) => {
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.goto(url + '/#paklijst');await page.getByLabel('Muts',{exact:true}).check();
     console.log('Offline checks');await context.setOffline(true);await page.reload();assert.ok(await page.getByLabel('Muts',{exact:true}).isChecked());
-    await page.goto(url + '/#home');assert.equal(await page.locator('.hero h1').innerText(),'Expeditie\nIJsland');
+    await page.goto(url + '/#home');assert.equal(await page.locator('.hero h1').textContent(),'ExpeditieIJsland');
     assert.equal(await page.locator('.hero-island').count(),0);
     await page.locator('.brand .school-logo').evaluate(img=>img.decode());
     assert.equal(await page.locator('.brand .school-logo').getAttribute('src'),'assets/maris-logo.png');
@@ -71,7 +71,7 @@ const server = http.createServer((req, res) => {
     // Terug naar de echte release via foreground-check, zonder andere worker-versie.
     console.log('Foreground check');deployment='current';await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
     await page.waitForFunction(()=>window.EXPEDITION?.travelers===27);
-    await page.goto(url + '/#home');assert.equal(await page.locator('.hero h1').innerText(),'Expeditie\nIJsland');
+    await page.goto(url + '/#home');assert.equal(await page.locator('.hero h1').textContent(),'ExpeditieIJsland');
     // De hero moet zowel zonder logo als met een portretvormig logo netjes schalen.
     const mockLogo = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="495" height="430"><rect width="495" height="430" fill="white"/></svg>');
     for (const width of [320,375,390,430,1440]) {
@@ -96,7 +96,7 @@ const server = http.createServer((req, res) => {
     await page.screenshot({path:'/tmp/expeditie-hero-mobile.png',fullPage:true});
     const before = counts['/index.html'];
     await page.evaluate(()=>navigator.serviceWorker.controller.postMessage({type:'CHECK_APP_UPDATE'}));
-    await page.waitForFunction(async()=>{const cache=await caches.open('expeditie-v33');return Boolean(await cache.match('./app.js'));});
+    await page.waitForFunction(async()=>{const cache=await caches.open('expeditie-v34');return Boolean(await cache.match('./app.js'));});
     await page.waitForTimeout(400);
     assert.ok(counts['/index.html']-before<=1,'Ongewijzigde bestanden veroorzaken geen reload-loop');
     assert.deepEqual(errors,[]);
