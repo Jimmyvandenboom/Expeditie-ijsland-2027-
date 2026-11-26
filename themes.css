@@ -237,7 +237,7 @@ dialog h2{font-size:30px;line-height:1.15}dialog .button{width:100%;margin:8px 0
 [data-design="v5"] .geo-learning-question p{font-size:13px;margin:8px 0 0}
 
 /* Style 1: six readable navigation choices and an opt-in current-location preview. */
-[data-design="v5"] .bottom-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;max-width:600px}
+[data-design="v5"] .bottom-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;max-width:600px}
 [data-design="v5"] .bottom-nav a{min-width:0;padding-inline:2px;font-size:10px}
 .current-location{padding:18px!important;margin:20px 0 26px;border-radius:18px}
 .current-location-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.current-location-heading h2{font-size:20px;margin:4px 0 0}.current-location-heading .eyebrow{font-size:9px;margin:0}.current-location-heading .button{font-size:11px;padding:10px 12px;white-space:normal;max-width:50%}
@@ -296,3 +296,9 @@ dialog h2{font-size:30px;line-height:1.15}dialog .button{width:100%;margin:8px 0
 @media(max-width:360px) {
   .theme-toggle {max-width:76px;margin-left:0;padding:4px 7px;line-height:1.2}
 }
+
+.podcast-scripts details {padding:12px 0;border-top:1px solid var(--border)}
+.podcast-scripts summary {cursor:pointer;font-weight:750}
+.podcast-scripts details > p {margin:10px 0}
+.podcast-scripts details > p strong {color:var(--text)}
+#staff-error:not(:empty) {margin:12px 0 0}

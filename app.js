@@ -104,7 +104,7 @@ function more() { return heading('NOG MEER EXPEDITIE','Alles voor onderweg.','On
 let factIndex = 0;
 function updateNavigation(){
   const page=location.hash.slice(1)||'home';
-  const mainPages=['home','programma','kaart','paklijst'];
+  const mainPages=['home','programma','kaart','paklijst','docenten'];
   const active=/^dag-[1-5]$/.test(page)?'programma':page==='podcast'?'podcast':mainPages.includes(page)?page:'meer';
   document.querySelectorAll('.bottom-nav a').forEach(link=>{if(link.hash==='#'+active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
 }
@@ -115,10 +115,10 @@ function render() {
   window.RouteMap?.destroy();
   syncSchoolLogos();
   const page = location.hash.slice(1) || 'home';
-  const routes = {home:mobileGeoHome,programma:programme,kaart:mapPage,paklijst:packing,ontdek:mobileGeoDiscover,podcast,praktisch:practical,meer:more,profiel:profilePage,spelletjes:gamesPage,quiz:quizPage,bingo:bingoPage,raadplek:placesPage,'30seconds':secondsPage,challenges:challengesPage,fotos:photosPage,aurora:auroraPage};
+  const routes = {home:mobileGeoHome,programma:programme,kaart:mapPage,paklijst:packing,ontdek:mobileGeoDiscover,podcast,docenten:staffPortal,praktisch:practical,meer:more,profiel:profilePage,spelletjes:gamesPage,quiz:quizPage,bingo:bingoPage,raadplek:placesPage,'30seconds':secondsPage,challenges:challengesPage,fotos:photosPage,aurora:auroraPage};
   const match=page.match(/^dag-([1-5])$/);
   main.innerHTML = match ? dayPage(Number(match[1])-1) : (routes[page] || mobileGeoHome)();
-  document.title = `${match?D.days[Number(match[1])-1].title:({home:'Home',programma:'Programma',kaart:'Route',paklijst:'Paklijst',ontdek:'Ontdek IJsland',podcast:'Podcast',praktisch:'Praktisch',meer:'Meer',profiel:'Mijn profiel',spelletjes:'Spelletjes',quiz:'IJsland Quiz',bingo:'Busbingo',raadplek:'Raad de plek','30seconds':'IJsland 30 Seconds',challenges:'Challenges',fotos:'Onze expeditie',aurora:'Aurora Watch'}[page] || 'Home')} · Expeditie IJsland 2027`;
+  document.title = `${match?D.days[Number(match[1])-1].title:({home:'Home',programma:'Programma',kaart:'Route',paklijst:'Paklijst',ontdek:'Ontdek IJsland',podcast:'Podcast',docenten:'Docentenportaal',praktisch:'Praktisch',meer:'Meer',profiel:'Mijn profiel',spelletjes:'Spelletjes',quiz:'IJsland Quiz',bingo:'Busbingo',raadplek:'Raad de plek','30seconds':'IJsland 30 Seconds',challenges:'Challenges',fotos:'Onze expeditie',aurora:'Aurora Watch'}[page] || 'Home')} · Expeditie IJsland 2027`;
   updateNavigation();
   if(page==='paklijst') updatePacking();
   afterModuleRender(page);
@@ -126,6 +126,24 @@ function render() {
   window.GeoUI?.refresh();
   window.scrollTo(0,0);
 }
+main.addEventListener('submit', event => {
+  const form = event.target;
+  if (form.id !== 'staff-unlock' && form.id !== 'staff-lock') return;
+  event.preventDefault();
+  const unlocking = form.id === 'staff-unlock';
+  if (unlocking && form.elements.code.value.trim() !== 'bohemen') {
+    document.querySelector('#staff-error').textContent = 'Deze code klopt niet. Probeer opnieuw.';
+    form.elements.code.select();
+    return;
+  }
+  staffUnlocked = unlocking;
+  try {
+    if (unlocking) sessionStorage.setItem('expeditie-docenten', 'open');
+    else sessionStorage.removeItem('expeditie-docenten');
+  } catch { /* Portaal blijft bruikbaar zonder opslag. */ }
+  render();
+  main.focus();
+});
 main.addEventListener('change',event=>{
   if(!event.target.matches('[data-item]')) return;
   const item=event.target.dataset.item;

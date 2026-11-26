@@ -50,7 +50,7 @@ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http:
         assert.match(image,/geo-future-layer\.svg/);
         assert.doesNotMatch(image,/gradient/);
       });
-      for(const route of ['home','profiel','spelletjes','quiz','bingo','raadplek','30seconds','challenges','fotos','aurora']){
+      for(const route of ['home','docenten','profiel','spelletjes','quiz','bingo','raadplek','30seconds','challenges','fotos','aurora']){
         await page.goto(url+'/#'+route);assert.equal(await page.locator('h1').count(),1);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${mode}/${route}/${width} overflow`);
       }
     }
@@ -99,6 +99,25 @@ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http:
   await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await ctx.setOffline(true);
   for(const route of ['profiel','bingo','spelletjes','fotos','aurora','paklijst']){await page.goto(url+'/#'+route);await page.reload();assert.equal(await page.locator('h1').count(),1);assert.ok(await page.locator('#welcome').isHidden());}
   assert.ok(await page.getByLabel('Winterjas',{exact:true}).isChecked());assert.ok(await page.getByLabel('Kopie paspoort ouder/verzorger').isChecked());await page.goto(url+'/#profiel');assert.equal(await page.locator('[data-bus="2"]').getAttribute('aria-pressed'),'true');await page.goto(url+'/#bingo');assert.equal(await page.locator('[data-bingo="0"]').getAttribute('aria-pressed'),'true');await page.goto(url+'/#aurora');await page.locator('[data-aurora-refresh]').click();await page.waitForFunction(()=>!auroraState.loading);assert.ok((await page.locator('main').innerText()).includes('offline'));
+  // The portal opens through the bottom navigation, including after an offline reload.
+  await page.getByRole('link',{name:'Docentenportaal'}).click();
+  await page.reload();
+  assert.equal(await page.locator('.podcast-scripts').count(),0);
+  assert.equal(await page.locator('.bottom-nav a[aria-current]').getAttribute('href'),'#docenten');
+  await page.getByLabel('Code',{exact:true}).fill('verkeerd');
+  await page.getByRole('button',{name:'Open portaal'}).click();
+  assert.match(await page.locator('#staff-error').textContent(),/klopt niet/);
+  await page.getByLabel('Code',{exact:true}).fill('bohemen');
+  await page.getByRole('button',{name:'Open portaal'}).click();
+  assert.equal(await page.locator('.podcast-scripts').count(),4);
+  assert.equal(await page.locator('.podcast-scripts details').count(),8);
+  await page.locator('.podcast-scripts summary').first().click();
+  assert.ok(await page.getByText('Docent 2',{exact:true}).first().isVisible());
+  await page.reload();
+  assert.equal(await page.locator('.podcast-scripts details').count(),8);
+  await page.getByRole('button',{name:'Portaal sluiten'}).click();
+  await page.reload();
+  assert.ok(await page.getByLabel('Code',{exact:true}).isVisible());
   // Onboarding itself also works after the shell is installed offline.
   await page.evaluate(()=>localStorage.removeItem('expeditie-ijsland-2027-profile'));await page.reload();assert.ok(await page.locator('#welcome').isVisible());
   assert.deepEqual(errors,[]);console.log('PASS: mobile GEO, system theme and saved override, baggage and information meeting, onboarding/profile/bus persistence, old checklist retained, five offline games, photo filters/moderation placeholder, push placeholder, valid/stale/unavailable Aurora fixtures, mobile/desktop and offline onboarding. Live APIs were mocked, not claimed verified.');
