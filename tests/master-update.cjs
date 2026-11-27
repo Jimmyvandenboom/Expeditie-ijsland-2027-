@@ -61,11 +61,11 @@ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http:
   assert.equal(await page.locator('.design-switcher').count(),0);
   assert.equal(await page.locator('.mobile-shortcut').count(),4);
   assert.equal(await page.locator('.mobile-day-strip>a').count(),5);
-  assert.match(await page.locator('.mobile-departure').innerText(),/09:30[\s\S]*Burger King/);
+  assert.match(await page.locator('.mobile-departure').innerText(),/08:30[\s\S]*Burger King/);
   const countdown = await page.evaluate(()=>{
-    updateGeoCountdown(Date.parse('2027-01-30T08:30:00Z'));
+    updateGeoCountdown(Date.parse('2027-01-30T07:30:00Z'));
     const result = [...document.querySelectorAll('#geo-countdown-value strong')].map(el=>el.textContent);
-    updateGeoCountdown(Date.parse('2027-01-31T08:30:00Z'));
+    updateGeoCountdown(Date.parse('2027-01-31T07:30:00Z'));
     return [result,document.querySelector('#geo-countdown-value').textContent];
   });
   assert.deepEqual(countdown,[['01','00','00','00'],'De expeditie is begonnen!']);
